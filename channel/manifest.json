@@ -1,14 +1,14 @@
 {
   "schema": 1,
   "channel": "windows-tester",
-  "version": "0.1.0",
-  "published": "2026-12-23T06:27:22Z",
+  "version": "0.1.1",
+  "published": "2026-12-23T06:33:51Z",
   "notes": {
-    "en": "First Windows build, updates itself.",
-    "vi": "Bản đầu tiên cho Windows, tự cập nhật."
+    "en": "Update check; no feature changes.",
+    "vi": "Kiểm thử tự cập nhật; không đổi tính năng."
   },
   "image": {
-    "ref": "ghcr.io/bidethuong/biself-tester@sha256:b8e6cb4fafa2f166df07bd83c13e8954bd11f93821696f43249bef1042deab32",
+    "ref": "ghcr.io/bidethuong/biself-tester@sha256:161d31c08846c47fc8eac42a461bf8c0b8039f6c8c4de5f79c551595d65bd3b9",
     "layers": [
       {
         "digest": "sha256:4f533ded413922a274cb1da49863b31e97ccade8007d1238b7644a7534bc3200",
@@ -67,7 +67,7 @@
         "size": 1003431
       },
       {
-        "digest": "sha256:f0e567f49c92655afe13b13d74a32ef2c39422b082730553b0bb26c7ba9ff9de",
+        "digest": "sha256:bd6f5ad4b79502a239eb019d06e1301defd546620ab6c1df956a015dd125714c",
         "size": 168
       },
       {
@@ -75,14 +75,14 @@
         "size": 32
       },
       {
-        "digest": "sha256:0f24ac97b245d06291eb9e7dfd9113033244d7652925b988da6f62bb6708f7dd",
+        "digest": "sha256:83e91f4554f491bff6a68fea60ffa1a5f6e017a1e57b13cfa9f8b4e5abf6efed",
         "size": 164
       }
     ]
   },
   "launcher": {
-    "version": "0.1.0",
-    "url": "https://github.com/bidethuong/biself-windows-tester/releases/download/v0.1.0/Biself-Tester.exe",
-    "sha256": "cd6d302b50861fac3517926fafdd56ef69f3e0707609f56f507058a861c9c3bf"
+    "version": "0.1.1",
+    "url": "https://github.com/bidethuong/biself-windows-tester/releases/download/v0.1.1/Biself-Tester.exe",
+    "sha256": "83fd7fd4d6d1c461c4fd11399a581ea93e6ab87b919111279667184df5c5dd82"
   }
 }
