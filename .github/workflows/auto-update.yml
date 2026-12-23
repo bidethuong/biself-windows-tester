@@ -1,0 +1,65 @@
+# On a real Windows machine: the launcher of an older release, exactly as published, reads the public
+# update channel, checks its signature and replaces itself with the newer launcher. This machine cannot run
+# Linux containers, so a stand-in "docker" answers only the first question; the image update is not tested here.
+name: auto-update
+on:
+  workflow_dispatch:
+    inputs:
+      from: { description: "released version to start from", required: true }
+      to: { description: "version the channel should bring", required: true }
+permissions:
+  contents: read
+jobs:
+  launcher:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.x"
+          cache: false
+      - name: An older launcher updates itself from the public channel
+        shell: pwsh
+        env:
+          FROM: ${{ inputs.from }}
+          TO: ${{ inputs.to }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory t, t\fake | Out-Null; Set-Location t
+          Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v$env:FROM/Biself-Tester.exe" -OutFile Biself-Tester.exe
+          @'
+          package main
+
+          import (
+          	"fmt"
+          	"os"
+          )
+
+          func main() {
+          	if len(os.Args) > 1 && os.Args[1] == "info" {
+          		fmt.Println("linux")
+          		return
+          	}
+          	fmt.Fprintln(os.Stderr, "stand-in docker: not available on this machine")
+          	os.Exit(1)
+          }
+          '@ | Set-Content fake\main.go
+          go build -o fake\docker.exe fake\main.go
+          $env:PATH = "$PWD\fake;$env:PATH"
+
+          function Biself($command) {
+            $p = Start-Process .\Biself-Tester.exe -ArgumentList '--console', '--dir', "$PWD\data", $command -Wait -PassThru -RedirectStandardOutput out.txt -RedirectStandardError err.txt
+            Get-Content out.txt, err.txt | Write-Host
+            return $p.ExitCode
+          }
+          $before = (Get-FileHash Biself-Tester.exe).Hash
+          $code = Biself 'check'
+          Write-Host "check ended with $code (the image download fails here, as expected)"
+          $after = (Get-FileHash Biself-Tester.exe).Hash
+          $manifest = Invoke-RestMethod "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/main/channel/manifest.json"
+          Get-Content data\launcher-*.log | Write-Host
+          if ($before -eq $after) { throw "the launcher did not replace itself" }
+          if ($after -ne $manifest.launcher.sha256) { throw "the new launcher is not the signed one" }
+          Biself 'status' | Out-Null
+          if (-not (Select-String -Path data\launcher-*.log -Pattern "Biself-Tester $env:TO ")) { throw "the new launcher is not $env:TO" }
+          Write-Host "PASS: $env:FROM replaced itself with $env:TO from the public channel"
